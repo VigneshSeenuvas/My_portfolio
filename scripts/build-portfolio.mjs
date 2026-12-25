@@ -9,10 +9,10 @@ if (outputPath !== ".." && !outputPath.startsWith(".." + sep) && !isAbsolute(out
   throw new Error("Use a build directory outside the source folder.");
 }
 
-const placeholder = '<script type="application/json" id="portfolioImages">[]</script>';
+const manifestBlock = /(<script type="application\/json" id="portfolioImages">)[\s\S]*?(<\/script>)/g;
 const template = readFileSync(join(source, "index.html"), "utf8");
-if (template.split(placeholder).length !== 2) {
-  throw new Error("Expected one portfolio image placeholder in index.html.");
+if (Array.from(template.matchAll(manifestBlock)).length !== 1) {
+  throw new Error("Expected one portfolio image manifest in index.html.");
 }
 
 const images = [];
@@ -36,6 +36,6 @@ mkdirSync(destination);
 copyImages(source);
 // Escape opening tags so filenames cannot terminate the JSON script element.
 const manifest = JSON.stringify(images.sort()).replaceAll("<", "\\u003c");
-const html = template.replace(placeholder, () => placeholder.replace("[]", () => manifest));
+const html = template.replace(manifestBlock, (_, open, close) => open + manifest + close);
 writeFileSync(join(destination, "index.html"), html);
 console.log(`Built portfolio with ${images.length} images.`);
