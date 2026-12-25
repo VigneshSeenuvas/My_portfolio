@@ -387,18 +387,17 @@
   <script>
     /* ================================================================
        PORTFOLIO SETUP
-       1. Replace owner with your GitHub username.
-       2. Replace repo with your public repository name.
-       3. Set branch to your publishing branch (usually "main").
-       4. If your category folders are inside another folder, set rootPath.
+       Connected to: github.com/VigneshSeenuvas/My_portfolio
+       The repository is public and the default branch is main.
+       Category folders are expected at the repository root.
        ================================================================ */
     const CONFIG = {
       owner: "VigneshSeenuvas",
       repo: "My_portfolio",
       branch: "main",
       rootPath: "",
-      // Replace these sample labels with brands/clients you have worked with.
-      brands: ["Your Client", "Brand Name", "Client Name", "Your Studio", "Brand Name", "Client Name"]
+      // Replace these sample labels with your actual client/brand names.
+      brands: ["Your Studio", "Brand Name", "Client Name", "Your Client", "Brand Name", "Client Name"]
     };
 
     const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "avif", "gif"]);
@@ -641,8 +640,8 @@
     async function loadPortfolio() {
       if (CONFIG.owner === "YOUR_GITHUB_USERNAME" || CONFIG.repo === "YOUR_REPOSITORY_NAME") {
         showMessage(
-          "Add your GitHub repository details",
-          "Open index.html and replace YOUR_GITHUB_USERNAME and YOUR_REPOSITORY_NAME in the PORTFOLIO SETUP section. Then upload the file to your public GitHub repository.",
+          "Portfolio repository setup is incomplete",
+          "Check the owner, repository name and branch in the PORTFOLIO SETUP section of index.html.",
           false
         );
         return;
