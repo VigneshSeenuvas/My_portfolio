@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#fbf9f3" />
-  <meta name="description" content="Selected creative work and design projects." />
-  <title>Selected Works — Portfolio</title>
+  <meta name="description" content="Selected work by Vignesh, Graphic Designer, Art Director and Visualiser." />
+  <title>Vignesh — Design Portfolio</title>
 
   <style>
     :root {
@@ -43,6 +43,183 @@
       width: min(100%, var(--page-width));
       margin: 0 auto;
       padding: 0 var(--page-gutter);
+    }
+
+    .intro {
+      --intro-color: #ffe17f;
+      background: var(--intro-color);
+      overflow: clip;
+    }
+
+    .intro-hero {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100svh;
+      padding: clamp(20px, 4vw, 64px);
+      color: #080808;
+    }
+
+    .intro-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-weight: 700;
+    }
+
+    .intro-nav a {
+      color: inherit;
+      text-underline-offset: .3em;
+    }
+
+    .intro-nav span {
+      font-size: clamp(20px, 3.2vw, 48px);
+      letter-spacing: -.065em;
+    }
+
+    .intro-stage {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      padding-block: 40px;
+    }
+
+    .intro-title {
+      margin: 0;
+      font: 800 clamp(57px, 20vw, 360px) / .85 Arial, Helvetica, sans-serif;
+      letter-spacing: -.085em;
+      white-space: nowrap;
+    }
+
+    .intro-title-front {
+      position: relative;
+      z-index: 2;
+    }
+
+    .intro-art {
+      position: absolute;
+      z-index: 1;
+      width: min(35vw, 53svh, 400px);
+      aspect-ratio: 4 / 5;
+      margin: 0;
+      overflow: hidden;
+      background: var(--ink);
+      transform: rotate(-8deg);
+    }
+
+    .intro-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .intro-role {
+      position: absolute;
+      inset: auto 0 0;
+      margin: 0;
+      padding: 2.5em .85em 1em;
+      background: linear-gradient(transparent, rgb(0 0 0 / 92%));
+      color: #fff;
+      font-size: clamp(13px, 1.65vw, 24px);
+      line-height: 1.35;
+      font-weight: 700;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .intro-contact-panel {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-content: center;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      min-height: 82svh;
+      padding: clamp(64px, 13vw, 180px) 24px;
+      text-align: center;
+    }
+
+    .intro-contact-panel::before {
+      content: "";
+      position: absolute;
+      inset: -1px 0;
+      z-index: -1;
+      background: var(--paper);
+      clip-path: polygon(0 78%, 50% 19%, 100% 52%, 100% 100%, 0 100%);
+      transform-origin: center bottom;
+    }
+
+    .intro-statement {
+      width: max-content;
+      margin: 0 0 clamp(44px, 12vh, 132px);
+      font: 400 clamp(40px, 10vw, 168px) / .95 Georgia, "Times New Roman", serif;
+      letter-spacing: -.065em;
+    }
+
+    .intro-contact {
+      display: inline-flex;
+      align-items: center;
+      gap: .75em;
+      padding: .85em 1.2em;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: clamp(16px, 2vw, 24px);
+      text-decoration: none;
+    }
+
+    .intro-contact:hover {
+      background: var(--muted);
+    }
+
+    .intro-contact:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .intro-art {
+          animation: intro-art-exit linear both;
+          animation-timeline: view();
+          animation-range: exit 0% exit 100%;
+        }
+
+        .intro-statement {
+          animation: intro-type-slide linear both;
+          animation-timeline: view();
+          animation-range: cover 0% cover 100%;
+        }
+
+        .intro-contact-panel::before {
+          animation: intro-paper-rise linear both;
+          animation-timeline: view();
+          animation-range: cover 15% cover 65%;
+        }
+      }
+    }
+
+    @keyframes intro-art-exit {
+      to { transform: translate(8%, 28%) rotate(6deg) scale(.82); }
+    }
+
+    @keyframes intro-type-slide {
+      from { transform: translateX(14vw); }
+      to { transform: translateX(-14vw); }
+    }
+
+    @keyframes intro-paper-rise {
+      from { transform: scaleY(.06); }
+      to { transform: scaleY(1); }
+    }
+
+    @media (max-width: 680px) {
+      .intro-art { width: min(55vw, 45svh); }
+      .intro-title { font-size: 22vw; }
+      .intro-statement { font-size: 10vw; }
     }
 
     .works-section { padding-top: 16px; }
@@ -307,9 +484,27 @@
   </style>
 </head>
 <body>
-  <div class="site-shell">
-    <main id="portfolioView">
-      <section class="works-section" aria-labelledby="worksHeading">
+  <main id="portfolioView">
+      <header class="intro">
+        <div class="intro-hero">
+          <nav class="intro-nav" aria-label="Portfolio">
+            <span>Vignesh</span>
+            <a href="#works">Selected Works ↓</a>
+          </nav>
+          <div class="intro-stage">
+            <h1 class="intro-title"><span class="intro-title-front">Vig</span>nesh</h1>
+            <figure class="intro-art">
+              <img src="./vignesh-portrait.jpg" alt="Portrait of Vignesh" fetchpriority="high" />
+              <figcaption class="intro-role">Graphic Designer / Art Director / Visualiser</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="intro-contact-panel">
+          <p class="intro-statement">Design in motion.</p>
+          <a class="intro-contact" href="mailto:vigneshpx@gmail.com">Meet Vignesh <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <section class="site-shell works-section" id="works" aria-labelledby="worksHeading" tabindex="-1">
         <div class="section-heading">
           <p id="worksHeading"><span class="diamond" aria-hidden="true">◆</span> Selected Works</p>
         </div>
@@ -317,6 +512,7 @@
       </section>
     </main>
 
+  <div class="site-shell">
     <main id="detailView" class="detail-section" hidden>
       <div class="detail-topline">
         <a class="back-link" href="#works" id="backToWorks"><span aria-hidden="true">←</span> Back to Selected Works</a>
@@ -493,7 +689,9 @@
       event.preventDefault();
       history.pushState({}, "", "#works");
       renderCurrentView();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const works = document.getElementById("works");
+      works.focus({ preventScroll: true });
+      works.scrollIntoView();
     });
 
     window.addEventListener("hashchange", renderCurrentView);

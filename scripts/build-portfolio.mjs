@@ -33,6 +33,7 @@ function copyImages(directory) {
 }
 
 mkdirSync(destination);
+copyFileSync(join(source, "vignesh-portrait.jpg"), join(destination, "vignesh-portrait.jpg"));
 copyImages(source);
 // Escape opening tags so filenames cannot terminate the JSON script element.
 const manifest = JSON.stringify(images.sort()).replaceAll("<", "\\u003c");
