@@ -102,8 +102,7 @@
     }
 
     .project-open:focus-visible,
-    .back-link:focus-visible,
-    .retry-button:focus-visible {
+    .back-link:focus-visible {
       outline: 2px solid var(--line);
       outline-offset: 4px;
     }
@@ -146,10 +145,7 @@
     }
 
     .project-caption .project-name { font-weight: 600; }
-    .project-caption .caption-dot { color: #8f303b; font-weight: 700; }
-    .project-caption .project-category { color: var(--muted); }
 
-    .loading-state,
     .message-state {
       grid-column: 1 / -1;
       min-height: 220px;
@@ -162,40 +158,6 @@
       color: var(--muted);
       font-size: 13px;
       text-align: center;
-    }
-
-    .spinner {
-      width: 20px;
-      height: 20px;
-      border: 1px solid #d9c9c5;
-      border-top-color: var(--line);
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .message-state strong {
-      color: var(--ink);
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .message-state p {
-      max-width: 520px;
-      margin: 0;
-      line-height: 1.6;
-    }
-
-    .retry-button {
-      margin-top: 4px;
-      padding: 9px 15px;
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      background: transparent;
-      color: var(--ink);
-      font-size: 11px;
-      cursor: pointer;
     }
 
     /* Project detail view */
@@ -220,12 +182,6 @@
     }
 
     .back-link:hover { color: var(--muted); }
-
-    .detail-category {
-      color: var(--muted);
-      font-size: 10px;
-      text-align: right;
-    }
 
     .detail-heading {
       display: flex;
@@ -357,19 +313,13 @@
         <div class="section-heading">
           <p id="worksHeading"><span class="diamond" aria-hidden="true">◆</span> Selected Works</p>
         </div>
-        <div id="projectGrid" class="project-grid" aria-live="polite">
-          <div class="loading-state">
-            <span class="spinner" aria-hidden="true"></span>
-            <span>Loading selected works…</span>
-          </div>
-        </div>
+        <div id="projectGrid" class="project-grid" aria-live="polite"></div>
       </section>
     </main>
 
     <main id="detailView" class="detail-section" hidden>
       <div class="detail-topline">
         <a class="back-link" href="#works" id="backToWorks"><span aria-hidden="true">←</span> Back to Selected Works</a>
-        <span class="detail-category" id="detailCategory"></span>
       </div>
       <header class="detail-heading">
         <h1 class="detail-title" id="detailTitle"></h1>
@@ -384,36 +334,19 @@
     <div class="site-footer-note">Selected works · Creative portfolio</div>
   </div>
 
+  <script type="application/json" id="portfolioImages">[]</script>
   <script>
-    /* ================================================================
-       PORTFOLIO SETUP
-       Connected to: github.com/VigneshSeenuvas/My_portfolio
-       The repository is public and the default branch is main.
-       Category folders are expected at the repository root.
-       ================================================================ */
-    const CONFIG = {
-      owner: "VigneshSeenuvas",
-      repo: "My_portfolio",
-      branch: "main",
-      rootPath: "",
-      // Replace these sample labels with your actual client/brand names.
-      brands: ["Your Studio", "Brand Name", "Client Name", "Your Client", "Brand Name", "Client Name"]
-    };
+    const portfolioImages = JSON.parse(document.getElementById("portfolioImages").textContent);
 
-    const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "avif", "gif"]);
-    const IGNORED_ROOT_FOLDERS = new Set([".github", ".git", "node_modules", "assets", "css", "js"]);
+    const brandNames = ["Your Studio", "Brand Name", "Client Name", "Your Client", "Brand Name", "Client Name"];
 
     const projectGrid = document.getElementById("projectGrid");
     const portfolioView = document.getElementById("portfolioView");
     const detailView = document.getElementById("detailView");
     const detailTitle = document.getElementById("detailTitle");
-    const detailCategory = document.getElementById("detailCategory");
     const detailCount = document.getElementById("detailCount");
     const detailGallery = document.getElementById("detailGallery");
     const brandTrack = document.getElementById("brandTrack");
-
-    let allProjects = [];
-    let projectsByKey = new Map();
 
     function escapeHTML(value) {
       return String(value).replace(/[&<>"']/g, character => ({
@@ -437,106 +370,28 @@
       return path.split("/").map(part => encodeURIComponent(part)).join("/");
     }
 
-    function rawImageURL(path) {
-      const branchPath = CONFIG.branch.split("/").map(part => encodeURIComponent(part)).join("/");
-      return `https://raw.githubusercontent.com/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}/${branchPath}/${encodePath(path)}`;
+    function imageURL(path) {
+      return "./" + encodePath(path);
     }
 
-    function isImagePath(path) {
-      const extension = path.split(".").pop().toLowerCase();
-      return IMAGE_EXTENSIONS.has(extension);
-    }
-
-    function showMessage(title, message, allowRetry = false) {
-      projectGrid.innerHTML = `
-        <div class="message-state">
-          <strong>${escapeHTML(title)}</strong>
-          <p>${escapeHTML(message)}</p>
-          ${allowRetry ? '<button class="retry-button" id="retryLoad" type="button">Try again</button>' : ""}
-        </div>`;
-      const retry = document.getElementById("retryLoad");
-      if (retry) retry.addEventListener("click", loadPortfolio);
-    }
-
-    async function fetchRepositoryTree() {
-      const apiURL = `https://api.github.com/repos/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}/git/trees/${encodeURIComponent(CONFIG.branch)}?recursive=1`;
-      const response = await fetch(apiURL, {
-        headers: {
-          "Accept": "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28"
+    function buildProjects(imagePaths) {
+      const groups = new Map();
+      for (const path of [...imagePaths].sort(naturalSort)) {
+        const folder = path.split("/")[0];
+        if (!groups.has(folder)) {
+          groups.set(folder, { key: folder, title: displayName(folder), images: [] });
         }
-      });
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          throw new Error("GitHub could not find this repository or branch. Check the owner, repository name and branch in the PORTFOLIO SETUP section.");
-        }
-        if (response.status === 403) {
-          throw new Error("GitHub temporarily limited API requests. Please try again later, or check the repository's public visibility.");
-        }
-        throw new Error(`GitHub returned an error (${response.status}). Please check your repository settings and try again.`);
+        groups.get(folder).images.push(path);
       }
 
-      const data = await response.json();
-      if (data.truncated) {
-        throw new Error("This repository contains more files than GitHub returned in one directory scan. Try placing only your portfolio categories and project images in a separate portfolio folder, then set rootPath to that folder.");
-      }
-      return Array.isArray(data.tree) ? data.tree : [];
+      return Array.from(groups.values(), project => ({
+        ...project,
+        cover: project.images.find(path => /^(cover|thumbnail|thumb|hero|main)([-_. ]|\.)/i.test(path.split("/").pop())) || project.images[0]
+      }));
     }
 
-    function buildProjects(tree) {
-      const rootPath = CONFIG.rootPath.replace(/^\/+|\/+$/g, "");
-      const prefix = rootPath ? `${rootPath}/` : "";
-      const entries = tree
-        .filter(item => item.path && item.path.startsWith(prefix))
-        .map(item => ({
-          ...item,
-          relativePath: rootPath ? item.path.slice(prefix.length) : item.path
-        }));
-
-      const categoryFolders = entries
-        .filter(item => item.type === "tree" && item.relativePath && !item.relativePath.includes("/"))
-        .map(item => item.relativePath)
-        .filter(name => !IGNORED_ROOT_FOLDERS.has(name.toLowerCase()))
-        .sort(naturalSort);
-
-      const projects = [];
-
-      for (const category of categoryFolders) {
-        const projectFolders = entries
-          .filter(item => item.type === "tree" && item.relativePath.startsWith(`${category}/`))
-          .map(item => item.relativePath.slice(category.length + 1))
-          .filter(relative => relative && !relative.includes("/"))
-          .sort(naturalSort);
-
-        for (const projectFolder of projectFolders) {
-          const projectPrefix = `${category}/${projectFolder}/`;
-          const images = entries
-            .filter(item => item.type === "blob" && item.relativePath.startsWith(projectPrefix) && isImagePath(item.relativePath))
-            .map(item => item.path)
-            .sort(naturalSort);
-
-          if (images.length === 0) continue;
-
-          // Prefer a clearly named cover image; otherwise use the first image alphabetically.
-          const coverIndex = images.findIndex(path => /(^|\/)(cover|thumbnail|thumb|hero|main)([-_. ]|\.)/i.test(path.split("/").pop()));
-          const cover = coverIndex > -1 ? images[coverIndex] : images[0];
-          const key = `${category}/${projectFolder}`;
-
-          projects.push({
-            key,
-            category,
-            categoryLabel: displayName(category),
-            folderName: projectFolder,
-            title: displayName(projectFolder),
-            images,
-            cover
-          });
-        }
-      }
-
-      return projects;
-    }
+    const projects = buildProjects(portfolioImages);
+    const projectsByKey = new Map(projects.map(project => [project.key, project]));
 
     function attachImageFallbacks(container) {
       container.querySelectorAll("img").forEach(image => {
@@ -551,7 +406,7 @@
 
     function renderProjectCards(projects) {
       if (projects.length === 0) {
-        showMessage("No projects found", "Add project folders inside your category folders, then add JPG, JPEG, PNG or WebP images inside each project folder.");
+        projectGrid.innerHTML = '<div class="message-state">No portfolio images found.</div>';
         return;
       }
 
@@ -560,7 +415,7 @@
           <button class="project-open" type="button" data-project-key="${escapeHTML(project.key)}" aria-label="Open ${escapeHTML(project.title)} project">
             <img
               class="project-cover"
-              src="${escapeHTML(rawImageURL(project.cover))}"
+              src="${escapeHTML(imageURL(project.cover))}"
               alt="${escapeHTML(project.title)} project cover"
               ${index < 4 ? 'fetchpriority="high"' : 'loading="lazy"'}
               decoding="async"
@@ -568,8 +423,6 @@
           </button>
           <div class="project-caption">
             <span class="project-name">${escapeHTML(project.title)}</span>
-            <span class="caption-dot" aria-hidden="true">•</span>
-            <span class="project-category">${escapeHTML(project.categoryLabel)}</span>
           </div>
         </article>
       `).join("");
@@ -581,7 +434,7 @@
     }
 
     function renderBrands() {
-      const brands = CONFIG.brands.filter(Boolean);
+      const brands = brandNames.filter(Boolean);
       if (!brands.length) {
         document.querySelector(".brand-strip").hidden = true;
         return;
@@ -602,12 +455,11 @@
 
     function renderProjectDetail(project) {
       detailTitle.textContent = project.title;
-      detailCategory.textContent = project.categoryLabel;
       detailCount.textContent = `${project.images.length} ${project.images.length === 1 ? "image" : "images"}`;
       detailGallery.innerHTML = project.images.map((path, index) => `
         <figure class="detail-image-frame" style="margin:0">
           <img
-            src="${escapeHTML(rawImageURL(path))}"
+            src="${escapeHTML(imageURL(path))}"
             alt="${escapeHTML(project.title)} — image ${index + 1}"
             ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}
             decoding="async"
@@ -637,33 +489,6 @@
       document.body.classList.remove("is-detail-open");
     }
 
-    async function loadPortfolio() {
-      if (CONFIG.owner === "YOUR_GITHUB_USERNAME" || CONFIG.repo === "YOUR_REPOSITORY_NAME") {
-        showMessage(
-          "Portfolio repository setup is incomplete",
-          "Check the owner, repository name and branch in the PORTFOLIO SETUP section of index.html.",
-          false
-        );
-        return;
-      }
-
-      projectGrid.innerHTML = `
-        <div class="loading-state">
-          <span class="spinner" aria-hidden="true"></span>
-          <span>Loading selected works…</span>
-        </div>`;
-
-      try {
-        const tree = await fetchRepositoryTree();
-        allProjects = buildProjects(tree);
-        projectsByKey = new Map(allProjects.map(project => [project.key, project]));
-        renderProjectCards(allProjects);
-        renderCurrentView();
-      } catch (error) {
-        showMessage("We couldn't load the portfolio", error.message || "Please check the GitHub setup and try again.", true);
-      }
-    }
-
     document.getElementById("backToWorks").addEventListener("click", event => {
       event.preventDefault();
       history.pushState({}, "", "#works");
@@ -675,7 +500,8 @@
     window.addEventListener("popstate", renderCurrentView);
 
     renderBrands();
-    loadPortfolio();
+    renderProjectCards(projects);
+    renderCurrentView();
   </script>
 </body>
 </html>
