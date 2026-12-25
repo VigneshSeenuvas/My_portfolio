@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fbf9f3" />
+  <meta name="description" content="Selected creative work and design projects." />
+  <title>Selected Works — Portfolio</title>
+
+  <style>
+    :root {
+      --paper: #fbf9f3;
+      --paper-deep: #f3efe6;
+      --ink: #3f111a;
+      --muted: #7d4d53;
+      --line: #9d525a;
+      --image-bg: #e8e3d9;
+      --page-width: 1500px;
+      --page-gutter: clamp(22px, 7.5vw, 112px);
+      --grid-gap: clamp(14px, 1.35vw, 22px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body.is-detail-open { background: var(--paper); }
+
+    button, a { font: inherit; }
+    button { color: inherit; }
+    [hidden] { display: none !important; }
+
+    .site-shell {
+      width: min(100%, var(--page-width));
+      margin: 0 auto;
+      padding: 0 var(--page-gutter);
+    }
+
+    .works-section { padding-top: 16px; }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      color: var(--ink);
+    }
+
+    .section-heading::before {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--line);
+      opacity: .9;
+    }
+
+    .section-heading p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+      letter-spacing: -.02em;
+    }
+
+    .section-heading .diamond {
+      color: #8e303c;
+      font-size: 11px;
+      margin-right: 3px;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      row-gap: clamp(16px, 1.4vw, 24px);
+      align-items: start;
+    }
+
+    .project-card { min-width: 0; }
+
+    .project-open {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 4px;
+      background: var(--image-bg);
+      cursor: pointer;
+      text-align: left;
+      isolation: isolate;
+    }
+
+    .project-open:focus-visible,
+    .back-link:focus-visible,
+    .retry-button:focus-visible {
+      outline: 2px solid var(--line);
+      outline-offset: 4px;
+    }
+
+    .project-cover {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.30 / 1;
+      object-fit: cover;
+      transition: transform 500ms cubic-bezier(.2,.65,.25,1), opacity 250ms ease;
+      background: var(--image-bg);
+    }
+
+    .project-open:hover .project-cover { transform: scale(1.025); }
+
+    .image-placeholder {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 1.30 / 1;
+      padding: 24px;
+      color: var(--muted);
+      background: linear-gradient(135deg, #eee9df, #e3ddd2);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .project-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 5px;
+      min-height: 16px;
+      padding-top: 6px;
+      color: var(--ink);
+      font-size: 9px;
+      line-height: 1.35;
+      letter-spacing: -.01em;
+    }
+
+    .project-caption .project-name { font-weight: 600; }
+    .project-caption .caption-dot { color: #8f303b; font-weight: 700; }
+    .project-caption .project-category { color: var(--muted); }
+
+    .loading-state,
+    .message-state {
+      grid-column: 1 / -1;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      padding: 32px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 1px solid #d9c9c5;
+      border-top-color: var(--line);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .message-state strong {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .message-state p {
+      max-width: 520px;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .retry-button {
+      margin-top: 4px;
+      padding: 9px 15px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Project detail view */
+    .detail-section { padding-top: 16px; }
+
+    .detail-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 11px;
+    }
+
+    .back-link:hover { color: var(--muted); }
+
+    .detail-category {
+      color: var(--muted);
+      font-size: 10px;
+      text-align: right;
+    }
+
+    .detail-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 22px;
+      padding: clamp(25px, 4vw, 54px) 0 24px;
+    }
+
+    .detail-title {
+      max-width: 900px;
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 5vw, 68px);
+      font-weight: 400;
+      line-height: .98;
+      letter-spacing: -.045em;
+    }
+
+    .detail-count {
+      flex: 0 0 auto;
+      padding-bottom: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .detail-gallery {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(14px, 2vw, 26px);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .detail-image-frame {
+      display: block;
+      overflow: hidden;
+      border-radius: 3px;
+      background: var(--image-bg);
+    }
+
+    .detail-image-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 120px;
+      object-fit: contain;
+      background: var(--image-bg);
+    }
+
+    .detail-image-frame .image-placeholder {
+      aspect-ratio: 16 / 9;
+    }
+
+    /* Scrolling client / brand name strip */
+    .brand-strip {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      margin-top: clamp(30px, 4vw, 48px);
+      padding: 12px 0 18px;
+      border-top: 1px solid rgba(157, 82, 90, .35);
+    }
+
+    .brand-track {
+      display: flex;
+      width: max-content;
+      align-items: center;
+      gap: clamp(34px, 5vw, 72px);
+      animation: marquee 34s linear infinite;
+      will-change: transform;
+    }
+
+    .brand-strip:hover .brand-track { animation-play-state: paused; }
+
+    .brand-name {
+      display: inline-block;
+      color: #a65c64;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(17px, 2vw, 23px);
+      line-height: 1;
+      letter-spacing: -.045em;
+      white-space: nowrap;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .site-footer-note {
+      padding: 0 0 18px;
+      color: #99777a;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    @media (max-width: 680px) {
+      :root { --page-gutter: 18px; --grid-gap: 12px; }
+      .works-section, .detail-section { padding-top: 12px; }
+      .section-heading { margin-bottom: 13px; }
+      .section-heading p { font-size: 11px; }
+      .project-grid { grid-template-columns: 1fr; row-gap: 18px; }
+      .project-cover, .image-placeholder { aspect-ratio: 1.28 / 1; }
+      .project-caption { font-size: 10px; padding-top: 7px; }
+      .detail-heading { align-items: start; flex-direction: column; gap: 10px; }
+      .detail-title { font-size: clamp(34px, 11vw, 52px); }
+      .detail-count { padding: 0; }
+      .detail-topline { align-items: flex-start; }
+      .brand-strip { margin-top: 26px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-shell">
+    <main id="portfolioView">
+      <section class="works-section" aria-labelledby="worksHeading">
+        <div class="section-heading">
+          <p id="worksHeading"><span class="diamond" aria-hidden="true">◆</span> Selected Works</p>
+        </div>
+        <div id="projectGrid" class="project-grid" aria-live="polite">
+          <div class="loading-state">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Loading selected works…</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <main id="detailView" class="detail-section" hidden>
+      <div class="detail-topline">
+        <a class="back-link" href="#works" id="backToWorks"><span aria-hidden="true">←</span> Back to Selected Works</a>
+        <span class="detail-category" id="detailCategory"></span>
+      </div>
+      <header class="detail-heading">
+        <h1 class="detail-title" id="detailTitle"></h1>
+        <span class="detail-count" id="detailCount"></span>
+      </header>
+      <div id="detailGallery" class="detail-gallery"></div>
+    </main>
+
+    <footer class="brand-strip" aria-label="Selected clients and brands">
+      <div class="brand-track" id="brandTrack" aria-hidden="true"></div>
+    </footer>
+    <div class="site-footer-note">Selected works · Creative portfolio</div>
+  </div>
+
+  <script>
+    /* ================================================================
+       PORTFOLIO SETUP
+       1. Replace owner with your GitHub username.
+       2. Replace repo with your public repository name.
+       3. Set branch to your publishing branch (usually "main").
+       4. If your category folders are inside another folder, set rootPath.
+       ================================================================ */
+    const CONFIG = {
+      owner: "VigneshSrinivasan",
+      repo: "My_portfolio",
+      branch: "main",
+      rootPath: "",
+      // Replace these sample labels with brands/clients you have worked with.
+      brands: ["Your Client", "Brand Name", "Client Name", "Your Studio", "Brand Name", "Client Name"]
+    };
+
+    const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "avif", "gif"]);
+    const IGNORED_ROOT_FOLDERS = new Set([".github", ".git", "node_modules", "assets", "css", "js"]);
+
+    const projectGrid = document.getElementById("projectGrid");
+    const portfolioView = document.getElementById("portfolioView");
+    const detailView = document.getElementById("detailView");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailCategory = document.getElementById("detailCategory");
+    const detailCount = document.getElementById("detailCount");
+    const detailGallery = document.getElementById("detailGallery");
+    const brandTrack = document.getElementById("brandTrack");
+
+    let allProjects = [];
+    let projectsByKey = new Map();
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function displayName(folderName) {
+      return folderName
+        .replace(/\.(jpg|jpeg|png|webp|avif|gif)$/i, "")
+        .replace(/[_]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function naturalSort(a, b) {
+      return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+    }
+
+    function encodePath(path) {
+      return path.split("/").map(part => encodeURIComponent(part)).join("/");
+    }
+
+    function rawImageURL(path) {
+      const branchPath = CONFIG.branch.split("/").map(part => encodeURIComponent(part)).join("/");
+      return `https://raw.githubusercontent.com/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}/${branchPath}/${encodePath(path)}`;
+    }
+
+    function isImagePath(path) {
+      const extension = path.split(".").pop().toLowerCase();
+      return IMAGE_EXTENSIONS.has(extension);
+    }
+
+    function showMessage(title, message, allowRetry = false) {
+      projectGrid.innerHTML = `
+        <div class="message-state">
+          <strong>${escapeHTML(title)}</strong>
+          <p>${escapeHTML(message)}</p>
+          ${allowRetry ? '<button class="retry-button" id="retryLoad" type="button">Try again</button>' : ""}
+        </div>`;
+      const retry = document.getElementById("retryLoad");
+      if (retry) retry.addEventListener("click", loadPortfolio);
+    }
+
+    async function fetchRepositoryTree() {
+      const apiURL = `https://api.github.com/repos/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}/git/trees/${encodeURIComponent(CONFIG.branch)}?recursive=1`;
+      const response = await fetch(apiURL, {
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        }
+      });
+
+      if (!response.ok) {
+        if (response.status === 404) {
+          throw new Error("GitHub could not find this repository or branch. Check the owner, repository name and branch in the PORTFOLIO SETUP section.");
+        }
+        if (response.status === 403) {
+          throw new Error("GitHub temporarily limited API requests. Please try again later, or check the repository's public visibility.");
+        }
+        throw new Error(`GitHub returned an error (${response.status}). Please check your repository settings and try again.`);
+      }
+
+      const data = await response.json();
+      if (data.truncated) {
+        throw new Error("This repository contains more files than GitHub returned in one directory scan. Try placing only your portfolio categories and project images in a separate portfolio folder, then set rootPath to that folder.");
+      }
+      return Array.isArray(data.tree) ? data.tree : [];
+    }
+
+    function buildProjects(tree) {
+      const rootPath = CONFIG.rootPath.replace(/^\/+|\/+$/g, "");
+      const prefix = rootPath ? `${rootPath}/` : "";
+      const entries = tree
+        .filter(item => item.path && item.path.startsWith(prefix))
+        .map(item => ({
+          ...item,
+          relativePath: rootPath ? item.path.slice(prefix.length) : item.path
+        }));
+
+      const categoryFolders = entries
+        .filter(item => item.type === "tree" && item.relativePath && !item.relativePath.includes("/"))
+        .map(item => item.relativePath)
+        .filter(name => !IGNORED_ROOT_FOLDERS.has(name.toLowerCase()))
+        .sort(naturalSort);
+
+      const projects = [];
+
+      for (const category of categoryFolders) {
+        const projectFolders = entries
+          .filter(item => item.type === "tree" && item.relativePath.startsWith(`${category}/`))
+          .map(item => item.relativePath.slice(category.length + 1))
+          .filter(relative => relative && !relative.includes("/"))
+          .sort(naturalSort);
+
+        for (const projectFolder of projectFolders) {
+          const projectPrefix = `${category}/${projectFolder}/`;
+          const images = entries
+            .filter(item => item.type === "blob" && item.relativePath.startsWith(projectPrefix) && isImagePath(item.relativePath))
+            .map(item => item.path)
+            .sort(naturalSort);
+
+          if (images.length === 0) continue;
+
+          // Prefer a clearly named cover image; otherwise use the first image alphabetically.
+          const coverIndex = images.findIndex(path => /(^|\/)(cover|thumbnail|thumb|hero|main)([-_. ]|\.)/i.test(path.split("/").pop()));
+          const cover = coverIndex > -1 ? images[coverIndex] : images[0];
+          const key = `${category}/${projectFolder}`;
+
+          projects.push({
+            key,
+            category,
+            categoryLabel: displayName(category),
+            folderName: projectFolder,
+            title: displayName(projectFolder),
+            images,
+            cover
+          });
+        }
+      }
+
+      return projects;
+    }
+
+    function attachImageFallbacks(container) {
+      container.querySelectorAll("img").forEach(image => {
+        image.addEventListener("error", () => {
+          const placeholder = document.createElement("div");
+          placeholder.className = "image-placeholder";
+          placeholder.textContent = "Image unavailable";
+          image.replaceWith(placeholder);
+        }, { once: true });
+      });
+    }
+
+    function renderProjectCards(projects) {
+      if (projects.length === 0) {
+        showMessage("No projects found", "Add project folders inside your category folders, then add JPG, JPEG, PNG or WebP images inside each project folder.");
+        return;
+      }
+
+      projectGrid.innerHTML = projects.map((project, index) => `
+        <article class="project-card">
+          <button class="project-open" type="button" data-project-key="${escapeHTML(project.key)}" aria-label="Open ${escapeHTML(project.title)} project">
+            <img
+              class="project-cover"
+              src="${escapeHTML(rawImageURL(project.cover))}"
+              alt="${escapeHTML(project.title)} project cover"
+              ${index < 4 ? 'fetchpriority="high"' : 'loading="lazy"'}
+              decoding="async"
+            />
+          </button>
+          <div class="project-caption">
+            <span class="project-name">${escapeHTML(project.title)}</span>
+            <span class="caption-dot" aria-hidden="true">•</span>
+            <span class="project-category">${escapeHTML(project.categoryLabel)}</span>
+          </div>
+        </article>
+      `).join("");
+
+      attachImageFallbacks(projectGrid);
+      projectGrid.querySelectorAll(".project-open").forEach(button => {
+        button.addEventListener("click", () => openProject(button.dataset.projectKey));
+      });
+    }
+
+    function renderBrands() {
+      const brands = CONFIG.brands.filter(Boolean);
+      if (!brands.length) {
+        document.querySelector(".brand-strip").hidden = true;
+        return;
+      }
+      const singleRun = brands.map(brand => `<span class="brand-name">${escapeHTML(brand)}</span>`).join("");
+      // Two identical runs make the CSS ticker loop seamlessly.
+      brandTrack.innerHTML = `${singleRun}${singleRun}`;
+    }
+
+    function openProject(key) {
+      const project = projectsByKey.get(key);
+      if (!project) return;
+      const targetHash = `#project=${encodeURIComponent(project.key)}`;
+      history.pushState({ projectKey: project.key }, "", targetHash);
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function renderProjectDetail(project) {
+      detailTitle.textContent = project.title;
+      detailCategory.textContent = project.categoryLabel;
+      detailCount.textContent = `${project.images.length} ${project.images.length === 1 ? "image" : "images"}`;
+      detailGallery.innerHTML = project.images.map((path, index) => `
+        <figure class="detail-image-frame" style="margin:0">
+          <img
+            src="${escapeHTML(rawImageURL(path))}"
+            alt="${escapeHTML(project.title)} — image ${index + 1}"
+            ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}
+            decoding="async"
+          />
+        </figure>
+      `).join("");
+      attachImageFallbacks(detailGallery);
+    }
+
+    function renderCurrentView() {
+      const hash = window.location.hash;
+      if (hash.startsWith("#project=")) {
+        let key = "";
+        try { key = decodeURIComponent(hash.slice("#project=".length)); } catch (_) { key = ""; }
+        const project = projectsByKey.get(key);
+        if (project) {
+          portfolioView.hidden = true;
+          detailView.hidden = false;
+          document.body.classList.add("is-detail-open");
+          renderProjectDetail(project);
+          return;
+        }
+      }
+
+      portfolioView.hidden = false;
+      detailView.hidden = true;
+      document.body.classList.remove("is-detail-open");
+    }
+
+    async function loadPortfolio() {
+      if (CONFIG.owner === "YOUR_GITHUB_USERNAME" || CONFIG.repo === "YOUR_REPOSITORY_NAME") {
+        showMessage(
+          "Add your GitHub repository details",
+          "Open index.html and replace YOUR_GITHUB_USERNAME and YOUR_REPOSITORY_NAME in the PORTFOLIO SETUP section. Then upload the file to your public GitHub repository.",
+          false
+        );
+        return;
+      }
+
+      projectGrid.innerHTML = `
+        <div class="loading-state">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Loading selected works…</span>
+        </div>`;
+
+      try {
+        const tree = await fetchRepositoryTree();
+        allProjects = buildProjects(tree);
+        projectsByKey = new Map(allProjects.map(project => [project.key, project]));
+        renderProjectCards(allProjects);
+        renderCurrentView();
+      } catch (error) {
+        showMessage("We couldn't load the portfolio", error.message || "Please check the GitHub setup and try again.", true);
+      }
+    }
+
+    document.getElementById("backToWorks").addEventListener("click", event => {
+      event.preventDefault();
+      history.pushState({}, "", "#works");
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    window.addEventListener("hashchange", renderCurrentView);
+    window.addEventListener("popstate", renderCurrentView);
+
+    renderBrands();
+    loadPortfolio();
+  </script>
+</body>
+</html>
